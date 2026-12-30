@@ -1,0 +1,17 @@
+# Répartition proposée pour le binôme
+
+Le **membre 1 a initié le projet** et a mis en place son socle technique. Le dépôt contient déjà l’application Django, la configuration Docker Compose, le README, un corpus fictif et les premières commandes de traitement. La répartition ci-dessous porte sur le travail restant pour obtenir et présenter des résultats sur un corpus scientifique réel.
+
+| Étape | Membre 1 · Initiateur, application et catalogue | Membre 2 · Graphe et analyses | Résultat attendu |
+|---|---|---|---|
+| 1. Valider le socle | Démarrer les services, vérifier la santé de l’application et importer le jeu fictif. | Rejouer la synchronisation et les algorithmes sur ce jeu. Comparer deux synchronisations successives. | Les deux membres savent reproduire la démonstration. Sur une base vierge, le jeu fourni donne 14 documents, 16 nœuds et 47 relations. |
+| 2. Constituer le corpus | Choisir le périmètre avec le binôme, collecter OpenAlex, conserver les JSON et le manifeste. Contrôler les doublons, DOI, résumés absents et références externes. | Pendant la collecte, vérifier sur le jeu fictif le sens des citations, les poids de coécriture et le retrait des relations obsolètes. Rejouer ces contrôles sur le corpus livré. | Le membre 1 transmet une extraction datée et ses comptages. Le membre 2 confirme que le graphe correspond à cette même extraction. |
+| 3. Tester les parcours | Vérifier recherche, pagination, inscription, création, modification, suppression et modération avec deux comptes chercheurs et un compte administrateur. Corriger les écarts côté Django et MongoDB. | Vérifier les effets d’une approbation, d’un retrait et d’une suppression dans Neo4j. Tester l’exclusion du chercheur et de ses coauteurs dans les suggestions. | Un scénario complet suit une contribution depuis sa saisie jusqu’au recalcul des résultats. |
+| 4. Produire les mesures | Exécuter les huit requêtes MongoDB. Mesurer l’effet de l’index année–thème avec `explain("executionStats")`. Reporter paramètres, résultats et plans. | Exécuter les dix requêtes Cypher. Mesurer l’effet de l’index sur l’année avec `PROFILE`. Reporter paramètres, résultats et plans. | Chaque membre livre ses relevés sur le même corpus et explique au moins un écart observé. |
+| 5. Interpréter et présenter | Documenter la couverture du corpus et ses limites. Relier les résultats aux pages du tableau de bord. Présenter l’architecture, l’import et le parcours chercheur. | Comparer PageRank aux citations internes, décrire une communauté et ses thèmes, puis comparer les deux classements de partenaires sur une coupure temporelle. Présenter les résultats et leurs limites. | Un rapport commun et une démonstration où chaque membre explique les résultats dont il est responsable. |
+
+## Passage de relais et validation finale
+
+Le premier point commun intervient dès que le jeu fictif fonctionne sur les deux postes. Le binôme choisit alors le domaine et les critères de collecte. Au deuxième point, il fixe l’extraction utilisée pour toutes les mesures et consigne les volumes effectivement obtenus. Les seuils de l’architecture sont de 1 000 documents MongoDB, 500 nœuds et 1 500 relations Neo4j.
+
+Avant la remise, le membre 2 reproduit l’import avec le README du membre 1. Le membre 1 reproduit une analyse du membre 2 à partir du même export. Chacun rédige sa partie du rapport et relit celle de l’autre. [Architecture et critères de validation](architecture_plateforme_scientifique.md)

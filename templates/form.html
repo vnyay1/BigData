@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ title }}</h1><form method="post" class="editor">{% csrf_token %}{{ form.as_p }}<button>{% if title == "Connexion" %}Se connecter{% else %}Enregistrer{% endif %}</button></form>{% endblock %}

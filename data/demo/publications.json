@@ -1,0 +1,184 @@
+[
+  {
+    "publication_id": "demo-p1",
+    "title": "Mesurer la stabilité des contours",
+    "year": 2020,
+    "abstract": "Notice fictive pour explorer le catalogue. Mesurer la stabilité des contours.",
+    "authors": [
+      {
+        "researcher_id": "demo-r1",
+        "name": "Inès Morel",
+        "position": 1
+      },
+      {
+        "researcher_id": "demo-r2",
+        "name": "Sami Vidal",
+        "position": 2
+      }
+    ],
+    "field_ids": [
+      "demo-f1"
+    ],
+    "venue_id": "demo-v1",
+    "references": [],
+    "keywords": [
+      "contours"
+    ],
+    "source": "demo",
+    "status": "approved"
+  },
+  {
+    "publication_id": "demo-p2",
+    "title": "Comparer deux méthodes de segmentation",
+    "year": 2022,
+    "abstract": "Notice fictive pour explorer le catalogue. Comparer deux méthodes de segmentation.",
+    "authors": [
+      {
+        "researcher_id": "demo-r2",
+        "name": "Sami Vidal",
+        "position": 1
+      },
+      {
+        "researcher_id": "demo-r3",
+        "name": "Lina Costa",
+        "position": 2
+      }
+    ],
+    "field_ids": [
+      "demo-f1",
+      "demo-f2"
+    ],
+    "venue_id": "demo-v1",
+    "references": [
+      "demo-p1"
+    ],
+    "keywords": [
+      "segmentation",
+      "contours"
+    ],
+    "source": "demo",
+    "status": "approved"
+  },
+  {
+    "publication_id": "demo-p3",
+    "title": "Annoter une série d’images",
+    "year": 2023,
+    "abstract": "Notice fictive pour explorer le catalogue. Annoter une série d’images.",
+    "authors": [
+      {
+        "researcher_id": "demo-r1",
+        "name": "Inès Morel",
+        "position": 1
+      }
+    ],
+    "field_ids": [
+      "demo-f1"
+    ],
+    "venue_id": "demo-v1",
+    "references": [
+      "demo-p1",
+      "demo-p2"
+    ],
+    "keywords": [
+      "annotation"
+    ],
+    "source": "demo",
+    "status": "approved"
+  },
+  {
+    "publication_id": "demo-p4",
+    "title": "Évaluer un classifieur sur des images annotées",
+    "year": 2024,
+    "abstract": "Notice fictive pour explorer le catalogue. Évaluer un classifieur sur des images annotées.",
+    "authors": [
+      {
+        "researcher_id": "demo-r3",
+        "name": "Lina Costa",
+        "position": 1
+      },
+      {
+        "researcher_id": "demo-r4",
+        "name": "Noé Laurent",
+        "position": 2
+      }
+    ],
+    "field_ids": [
+      "demo-f1",
+      "demo-f2"
+    ],
+    "venue_id": "demo-v1",
+    "references": [
+      "demo-p1",
+      "demo-p2",
+      "demo-externe"
+    ],
+    "keywords": [
+      "annotation",
+      "segmentation"
+    ],
+    "source": "demo",
+    "status": "approved"
+  },
+  {
+    "publication_id": "demo-p5",
+    "title": "La variance des scores sur petits échantillons",
+    "year": 2024,
+    "abstract": null,
+    "authors": [
+      {
+        "researcher_id": "demo-r4",
+        "name": "Noé Laurent",
+        "position": 1
+      },
+      {
+        "researcher_id": "demo-r5",
+        "name": "Alma Diop",
+        "position": 2
+      }
+    ],
+    "field_ids": [
+      "demo-f2"
+    ],
+    "venue_id": "demo-v1",
+    "references": [
+      "demo-p2"
+    ],
+    "keywords": [
+      "variance"
+    ],
+    "source": "demo",
+    "status": "approved"
+  },
+  {
+    "publication_id": "demo-p6",
+    "title": "Une mesure de robustesse des contours",
+    "year": 2025,
+    "abstract": "Notice fictive pour explorer le catalogue. Une mesure de robustesse des contours.",
+    "authors": [
+      {
+        "researcher_id": "demo-r2",
+        "name": "Sami Vidal",
+        "position": 1
+      },
+      {
+        "researcher_id": "demo-r5",
+        "name": "Alma Diop",
+        "position": 2
+      }
+    ],
+    "field_ids": [
+      "demo-f1"
+    ],
+    "venue_id": "demo-v1",
+    "references": [
+      "demo-p1",
+      "demo-p4"
+    ],
+    "keywords": [
+      "contours",
+      "variance"
+    ],
+    "source": "demo",
+    "status": "approved"
+  }
+]

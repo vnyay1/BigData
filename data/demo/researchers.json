@@ -1,0 +1,71 @@
+[
+  {
+    "researcher_id": "demo-r1",
+    "name": "Inès Morel",
+    "affiliations": [
+      {
+        "institution_id": "demo-i1",
+        "name": "Institut fictif 1"
+      }
+    ],
+    "field_ids": [
+      "demo-f1"
+    ]
+  },
+  {
+    "researcher_id": "demo-r2",
+    "name": "Sami Vidal",
+    "affiliations": [
+      {
+        "institution_id": "demo-i2",
+        "name": "Institut fictif 2"
+      }
+    ],
+    "field_ids": [
+      "demo-f1",
+      "demo-f2"
+    ]
+  },
+  {
+    "researcher_id": "demo-r3",
+    "name": "Lina Costa",
+    "affiliations": [
+      {
+        "institution_id": "demo-i1",
+        "name": "Institut fictif 1"
+      }
+    ],
+    "field_ids": [
+      "demo-f1",
+      "demo-f2"
+    ]
+  },
+  {
+    "researcher_id": "demo-r4",
+    "name": "Noé Laurent",
+    "affiliations": [
+      {
+        "institution_id": "demo-i2",
+        "name": "Institut fictif 2"
+      }
+    ],
+    "field_ids": [
+      "demo-f1",
+      "demo-f2"
+    ]
+  },
+  {
+    "researcher_id": "demo-r5",
+    "name": "Alma Diop",
+    "affiliations": [
+      {
+        "institution_id": "demo-i1",
+        "name": "Institut fictif 1"
+      }
+    ],
+    "field_ids": [
+      "demo-f2",
+      "demo-f1"
+    ]
+  }
+]

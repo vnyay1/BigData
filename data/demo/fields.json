@@ -1,0 +1,10 @@
+[
+  {
+    "field_id": "demo-f1",
+    "name": "Analyse d’images"
+  },
+  {
+    "field_id": "demo-f2",
+    "name": "Apprentissage statistique"
+  }
+]

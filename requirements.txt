@@ -1,0 +1,8 @@
+Django>=5.2,<5.3
+pymongo>=4.10,<5
+neo4j>=5.26,<6
+networkx>=3.4,<4
+scipy>=1.14,<2
+requests>=2.32,<3
+gunicorn>=23,<27
+whitenoise>=6.8,<7
