@@ -18,17 +18,39 @@ def projection(tables):
     links = {kind: set() for kind in LINKS}
     for name, label in [("researchers", "Researcher"), ("venues", "Venue"), ("fields", "Field")]:
         for row in tables[name]:
-            nodes[label][row[IDS[name]]] = {"name": row["name"]}
+            properties = {"name": row["name"]}
+            if label == "Researcher":
+                properties.update(
+                    orcid=row.get("orcid"),
+                    research_interests=row.get("field_ids", []),
+                )
+            elif label == "Venue":
+                properties.update(
+                    type=row.get("type"),
+                    publisher=row.get("publisher"),
+                )
+            elif label == "Field":
+                properties.update(description=row.get("description"))
+            nodes[label][row[IDS[name]]] = properties
     for r in tables["researchers"]:
         rid = r["researcher_id"]
         links["INTERESTED_IN"].update((rid, f) for f in r["field_ids"])
         for i in r["affiliations"]:
-            nodes["Institution"][i["institution_id"]] = {"name": i["name"]}
+            nodes["Institution"][i["institution_id"]] = {
+                "name": i["name"],
+                "country": i.get("country"),
+            }
             links["WORKS_IN"].add((rid, i["institution_id"]))
     approved = {p["publication_id"]: p for p in tables["publications"] if p["status"] == "approved"}
     for pid, p in approved.items():
-        nodes["Publication"][pid] = {k: p.get(k) for k in ("title", "year", "cited_by_count")}
-        nodes["Publication"][pid]["keywords"] = p["keywords"]
+        nodes["Publication"][pid] = {
+            "title": p["title"],
+            "year": p.get("year"),
+            "doi": p.get("doi"),
+            "abstract": p.get("abstract"),
+            "citation_count": p.get("cited_by_count", 0),
+            "keywords": p.get("keywords", []),
+        }
         links["CITES"].update((pid, ref) for ref in p["references"] if ref in approved)
         links["BELONGS_TO"].update((pid, fid) for fid in p["field_ids"])
         links["AUTHORED"].update((a["researcher_id"], pid) for a in p["authors"])
@@ -59,10 +81,9 @@ def sync():
     tables = catalog()
     check_bundle(tables)
     nodes, links = projection(tables)
+    from neo4j_layer.schema import create_schema
     with graph().session() as session:
-        for label, key in LABELS.items():
-            session.run(f"CREATE CONSTRAINT IF NOT EXISTS FOR (n:{label}) REQUIRE n.{key} IS UNIQUE").consume()
-        session.run("CREATE INDEX IF NOT EXISTS FOR (p:Publication) ON (p.year)").consume()
+        create_schema(session)
         session.execute_write(reconcile, nodes, links, uuid4().hex)
     return sum(map(len, nodes.values())), sum(map(len, links.values()))
 

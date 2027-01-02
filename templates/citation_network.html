@@ -1,0 +1,46 @@
+{% extends 'base.html' %}{% load static %}{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">Exploration bibliographique</p><h1>Réseau de citations</h1>
+    <p>Une flèche pointe de la publication qui cite vers la publication citée.</p></div>
+</section>
+<form class="filters panel">
+  <label>Publication, DOI ou auteur
+    <input name="q" value="{{ term }}" placeholder="Exemple : machine learning">
+  </label>
+  <label>Nombre de publications
+    <select name="limit">
+      {% for value in limit_options %}
+      <option value="{{ value }}" {% if limit == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="button">Explorer</button>
+</form>
+{% if root_count %}
+<section class="metric-grid citation-metrics">
+  <article class="metric-card"><span class="metric-label">Publications</span><strong>{{ root_count }}</strong></article>
+  <article class="metric-card"><span class="metric-label">Liens internes</span><strong>{{ edge_count }}</strong></article>
+  <article class="metric-card"><span class="metric-label">Mode</span><strong>Focus</strong><small>citations entre résultats</small></article>
+</section>
+<p class="graph-help">Le graphe est limité aux publications correspondant à la recherche. Cliquez sur une publication pour ouvrir sa fiche.</p>
+<div id="network" aria-label="Graphe interactif des citations"></div>
+<div class="citation-fallback">
+  <h2>Publications affichées</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Publication</th><th>Année</th><th>Citations OpenAlex</th><th>Cite</th><th>Est citée par</th></tr></thead>
+    <tbody>
+  {% for publication in root_publications %}
+    <tr><td><a href="{% url 'paper' publication.id %}">{{ publication.title }}</a></td>
+      <td>{{ publication.year|default:"—" }}</td><td>{{ publication.citation_count }}</td>
+      <td>{{ publication.cited_ids|length }}</td><td>{{ publication.citing_ids|length }}</td></tr>
+  {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{{ elements|json_script:"elements" }}
+<script defer src="{% static 'vendor/cytoscape.min.js' %}"></script>
+<script defer src="{% static 'charts.js' %}"></script>
+{% else %}
+<p>Aucune publication ne correspond à cette recherche.</p>
+{% endif %}
+{% endblock %}

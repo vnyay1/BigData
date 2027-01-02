@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Observatoire scientifique — explorer la recherche{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+{% block main_class %}landing-main{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Analyse scientifique · Neo4j · OpenAlex</p>
+    <h1>Comprendre qui influence la recherche, et avec qui collaborer.</h1>
+    <p class="hero-lead">Explorez les publications, les réseaux de citations et les communautés scientifiques dans un corpus synchronisé avec Neo4j.</p>
+    <div class="hero-actions">
+      <a class="button" href="{% url 'dashboard' %}">Ouvrir le tableau de bord</a>
+      <a class="button button-secondary" href="{% url 'directory' %}">Explorer les chercheurs</a>
+    </div>
+  </div>
+  <div class="hero-panel" aria-label="Résumé du corpus">
+    <p class="panel-kicker">Corpus synchronisé</p>
+    <div class="hero-stat"><strong>{{ publications|floatformat:"g" }}</strong><span>publications analysées</span></div>
+    <div class="hero-stat"><strong>{{ researchers|floatformat:"g" }}</strong><span>chercheurs dans le graphe</span></div>
+    <div class="hero-stat"><strong>{{ relationships|floatformat:"g" }}</strong><span>relations scientifiques</span></div>
+  </div>
+</section>
+<section class="feature-grid">
+  <article class="feature-card"><span>01</span><h2>Explorer les publications</h2><p>Recherchez par titre, année, auteur ou thème et comparez les classements d’influence.</p><a href="{% url 'explore' %}">Voir les publications →</a></article>
+  <article class="feature-card"><span>02</span><h2>Lire le réseau</h2><p>Suivez les citations, les chemins bibliographiques et les relations entre publications.</p><a href="{% url 'citation_network' %}">Ouvrir le réseau →</a></article>
+  <article class="feature-card"><span>03</span><h2>Découvrir les communautés</h2><p>Visualisez les groupes de coécriture détectés avec Louvain et leurs thèmes principaux.</p><a href="{% url 'communities' %}">Voir les communautés →</a></article>
+  <article class="feature-card"><span>04</span><h2>Proposer des collaborations</h2><p>Choisissez un chercheur pour obtenir des recommandations explicables fondées sur le graphe.</p><a href="{% url 'directory' %}">Trouver un chercheur →</a></article>
+</section>
+{% endblock %}

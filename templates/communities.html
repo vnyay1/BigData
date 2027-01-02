@@ -1,2 +1,71 @@
-{% extends 'base.html' %}{% load static %}{% block content %}<h1>Communautés de coécriture</h1>{% if groups %}<p>Modularité {{ modularity|floatformat:3 }}</p><div id="network" aria-label="Graphe interactif des coécritures"></div>{% endif %}{% for id,g in groups.items %}<h2>Communauté {{ id }}</h2><p>{% for theme,n in g.themes %}{{ theme }} ({{ n }}) {% endfor %}</p><p>{% for r in g.members %}<a href="{% url 'profile' r.id %}">{{ r.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% empty %}<p>Aucune communauté calculée.</p>{% endfor %}
-{{ elements|json_script:"elements" }}<script defer src="{% static 'vendor/cytoscape.min.js' %}"></script><script defer src="{% static 'charts.js' %}"></script>{% endblock %}
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Communautés scientifiques — Observatoire scientifique{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Détection Louvain</p>
+    <h1>Communautés scientifiques</h1>
+    <p>Explorez les groupes de coécriture, leurs thèmes principaux et les liens pondérés qui les structurent.</p>
+  </div>
+  <div class="metric-card compact-metric"><span class="metric-label">Communautés détectées</span><strong>{{ total_communities|floatformat:"g" }}</strong></div>
+</section>
+
+{% if community_summaries %}
+<section class="community-layout">
+  <aside class="panel community-selector">
+    <p class="eyebrow">Communautés principales</p>
+    <h2>Choisir un groupe</h2>
+    <p class="muted">Le classement présente les communautés les plus grandes; le graphe est limité pour rester lisible.</p>
+    <nav aria-label="Sélectionner une communauté">
+      {% for group in community_summaries %}
+      <a href="?community={{ group.community }}" class="{% if selected == group.community %}active{% endif %}">
+        <span>Communauté {{ group.community }}</span><strong>{{ group.size }}</strong>
+      </a>
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <div class="community-main">
+    <section class="panel community-overview">
+      <div><p class="eyebrow">Communauté {{ selected }}</p><h2>{{ selected_size|floatformat:"g" }} chercheurs</h2></div>
+      <div class="community-kpis">
+        <span><strong>{{ selected_themes|length }}</strong> thèmes affichés</span>
+        {% if selected_modularity != None %}<span><strong>{{ selected_modularity|floatformat:3 }}</strong> modularité</span>{% endif %}
+      </div>
+      <div class="tag-list">
+        {% for theme in selected_themes %}<span>{{ theme }}</span>{% empty %}<span>Thème non renseigné</span>{% endfor %}
+      </div>
+    </section>
+
+    <section class="panel graph-panel">
+      <div class="panel-heading">
+        <div><p class="eyebrow">Sous-graphe interactif</p><h2>Réseau de coécriture</h2></div>
+        <span class="graph-limit">Limité à {{ element_limit }} chercheurs</span>
+      </div>
+      {% if elements %}
+      <div id="network" aria-label="Graphe interactif des coécritures"></div>
+      {% else %}
+      <p class="empty-state">Aucun lien de coécriture disponible pour cette communauté.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">Membres</p><h2>Échantillon de chercheurs</h2></div></div>
+      <div class="member-grid">
+        {% for r in members %}
+        <a href="{% url 'profile' r.id %}"><span class="avatar">{{ r.name|slice:":1" }}</span><span>{{ r.name }}</span></a>
+        {% empty %}
+        <p class="empty-state">Aucun membre disponible.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</section>
+{{ elements|json_script:"elements" }}
+<script defer src="{% static 'vendor/cytoscape.min.js' %}"></script>
+<script defer src="{% static 'charts.js' %}"></script>
+{% else %}
+<p class="empty-state">Aucune communauté calculée. Exécutez <code>run_algorithms</code> après la synchronisation.</p>
+{% endif %}
+{% endblock %}
