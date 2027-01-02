@@ -1,5 +1,44 @@
 {% load static %}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}Observatoire scientifique{% endblock %}</title><link rel="stylesheet" href="{% static 'site.css' %}"></head>
-<body><header><a class="brand" href="{% url 'dashboard' %}">Observatoire scientifique</a><nav aria-label="Navigation principale"><a href="{% url 'explore' %}">Publications</a><a href="{% url 'directory' %}">Chercheurs</a><a href="{% url 'communities' %}">Communautés</a>
-{% if user.is_authenticated %}<a href="{% url 'mine' %}">Mes publications</a><a href="{% url 'profile_edit' %}">Mon profil</a>{% if user.is_staff %}<a href="{% url 'catalog' 'publications' %}">Catalogue</a><a href="/admin/">Comptes</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Déconnexion</button></form>{% else %}<a href="{% url 'login' %}">Connexion</a><a href="{% url 'register' %}">Inscription</a>{% endif %}</nav></header>
-<main>{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main></body></html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Observatoire scientifique{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'site.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<header class="site-header">
+  <a class="brand" href="{% url 'landing' %}">
+    <span class="brand-mark">O</span>
+    <span>Observatoire<br><strong>scientifique</strong></span>
+  </a>
+  <nav aria-label="Navigation principale">
+    <a href="{% url 'dashboard' %}">Tableau de bord</a>
+    <a href="{% url 'explore' %}">Publications</a>
+    <a href="{% url 'directory' %}">Chercheurs</a>
+    <a href="{% url 'communities' %}">Communautés</a>
+    <a href="{% url 'citation_network' %}">Citations</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'mine' %}">Mes publications</a>
+      <a href="{% url 'profile_edit' %}">Mon profil</a>
+      {% if user.is_staff %}<a href="{% url 'catalog' 'publications' %}">Catalogue</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button button-quiet">Déconnexion</button></form>
+    {% else %}
+      <a href="{% url 'login' %}" class="nav-login">Connexion</a>
+      <a href="{% url 'register' %}" class="button button-small">Créer un compte</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="{% block main_class %}page-shell{% endblock %}">
+  {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <span>Observatoire scientifique</span>
+  <span>Analyse de corpus, citations et collaborations</span>
+</footer>
+</body>
+</html>

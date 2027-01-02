@@ -2,7 +2,9 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-from recommendations.scoring import suggestions
+from neo4j_layer.schema import CONSTRAINTS, INDEXES
+from recommendations.scoring import graph_suggestions, suggestions
+from services.algorithms import build_graph_models
 from services.graph import projection
 from services.openalex import abstract, check_bundle, normalize, read_bundle
 
@@ -57,3 +59,50 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse({"demo-r1","demo-r2"} & {r["id"] for r in rows})
         self.assertEqual(rows, sorted(rows, key=lambda r:(-r["score"],r["id"])))
         self.assertEqual(suggestions("inconnu", self.tables["publications"]), [])
+
+    def test_graph_projection_contains_assignment_properties(self):
+        nodes, links = projection(self.tables)
+        publication = nodes["Publication"]["demo-p1"]
+        self.assertIn("citation_count", publication)
+        self.assertIn("abstract", publication)
+        self.assertIn("doi", publication)
+        self.assertIn("INTERESTED_IN", links)
+        self.assertIn("WORKS_IN", links)
+        self.assertIn("PUBLISHED_IN", links)
+
+    def test_schema_defines_all_business_constraints_and_search_indexes(self):
+        identifiers = ("Researcher", "Publication", "Venue", "Field", "Institution")
+        for label in identifiers:
+            self.assertTrue(any(f"FOR (n:{label}) REQUIRE n." in statement
+                                for statement in CONSTRAINTS))
+        self.assertGreaterEqual(len(INDEXES), 7)
+
+    def test_pagerank_ranks_cited_publication_higher_than_citation_count_only(self):
+        citation_edges = [("p1", "p3"), ("p2", "p3"), ("p3", "p4")]
+        citations, ranks, _, _, _ = build_graph_models(citation_edges, [])
+        self.assertEqual(set(citations.nodes), {"p1", "p2", "p3", "p4"})
+        self.assertGreater(ranks["p3"], ranks["p1"])
+        self.assertGreater(ranks["p3"], ranks["p2"])
+        self.assertGreater(ranks["p4"], ranks["p1"])
+        self.assertEqual(citations.in_degree("p3"), 2)
+
+    def test_louvain_builds_weighted_coauthor_communities(self):
+        authorships = [["r1", "r2"], ["r1", "r2"], ["r3", "r4"]]
+        _, _, authors, groups, modularity = build_graph_models([], authorships)
+        self.assertEqual(authors["r1"]["r2"]["weight"], 2)
+        self.assertEqual(len(groups), 2)
+        self.assertGreaterEqual(modularity, 0)
+
+    def test_graph_recommendation_uses_common_collaborators(self):
+        papers = [
+            {"authors": [{"researcher_id": "r1"}, {"researcher_id": "r2"}],
+             "field_ids": [], "keywords": []},
+            {"authors": [{"researcher_id": "r2"}, {"researcher_id": "r3"}],
+             "field_ids": [], "keywords": []},
+            {"authors": [{"researcher_id": "r1"}, {"researcher_id": "r4"}],
+             "field_ids": [], "keywords": []},
+        ]
+        rows = graph_suggestions("r3", papers)
+        self.assertTrue(rows)
+        self.assertEqual(rows[0]["id"], "r1")
+        self.assertEqual(rows[0]["common_collaborators"], ["r2"])

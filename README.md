@@ -2,6 +2,10 @@
 
 Application Django pour explorer un catalogue scientifique, suivre les citations à l’intérieur d’un corpus et identifier des collaborations potentielles. Le premier parcours utilise six publications fictives. L’import OpenAlex permet ensuite de constituer et d’archiver un corpus réel. [Architecture détaillée](Docs/architecture_plateforme_scientifique.md)
 
+Le composant Neo4j (modèle, contraintes, index, dix requêtes Cypher, algorithmes,
+recommandations et interfaces) est décrit dans
+[Docs/neo4j_component.md](Docs/neo4j_component.md).
+
 ## Démarrer en local
 
 Installer Docker avec Docker Compose et démarrer le moteur Linux de Docker Desktop sous Windows. Exécuter les commandes à la racine du dépôt. La première construction télécharge les images, les dépendances Python et les bibliothèques graphiques.

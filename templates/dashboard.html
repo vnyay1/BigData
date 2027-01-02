@@ -1,4 +1,71 @@
-{% extends 'base.html' %}{% load static %}{% block content %}<h1>Tableau de bord</h1><p class="metric">{{ count }} publications validées · {{ people }} chercheurs</p><h2>Publications par année</h2>{% if years %}<canvas id="trend" aria-label="Évolution des publications"></canvas><details><summary>Valeurs par année</summary>{% for y,n in series %}<p>{{ y }} · {{ n }}</p>{% endfor %}</details>{% else %}<p>Le catalogue est vide. Importez le jeu de démonstration pour explorer les indicateurs.</p>{% endif %}
-<h2>Publications influentes</h2><table><tr><th>Publication</th><th>PageRank</th><th>Citations internes</th><th>Citations OpenAlex</th></tr>{% for p in top %}<tr><td><a href="{% url 'paper' p.id %}">{{ p.title }}</a></td><td>{{ p.score|floatformat:4 }}</td><td>{{ p.internal }}</td><td>{{ p.global_count|default_if_none:"—" }}</td></tr>{% empty %}<tr><td colspan="4">Aucun classement calculé.</td></tr>{% endfor %}</table>{{ years|json_script:"years" }}{{ counts|json_script:"counts" }}
-{% if user.is_authenticated %}<p><a href="{% url 'my_partners' %}">Découvrir mes collaborateurs potentiels</a></p>{% endif %}
-<script defer src="{% static 'vendor/chart.umd.js' %}"></script><script defer src="{% static 'charts.js' %}"></script>{% endblock %}
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Tableau de bord — Observatoire scientifique{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">Vue analytique Neo4j</p><h1>Tableau de bord scientifique</h1><p>Activité du corpus, influence des publications et structure des collaborations.</p></div>
+  <a class="button button-secondary" href="{% url 'citation_network' %}">Explorer les citations</a>
+</section>
+
+<section class="metric-grid" aria-label="Statistiques du graphe">
+  <article class="metric-card"><span class="metric-label">Publications</span><strong>{{ count|floatformat:"g" }}</strong><small>nœuds du graphe</small></article>
+  <article class="metric-card"><span class="metric-label">Chercheurs</span><strong>{{ people|floatformat:"g" }}</strong><small>auteurs identifiés</small></article>
+  <article class="metric-card"><span class="metric-label">Domaines</span><strong>{{ fields|floatformat:"g" }}</strong><small>thématiques scientifiques</small></article>
+  <article class="metric-card"><span class="metric-label">Institutions</span><strong>{{ institutions|floatformat:"g" }}</strong><small>affiliations</small></article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">Évolution</p><h2>Publications par année</h2></div></div>
+    {% if years %}
+      <div class="chart-wrap"><canvas id="trend" aria-label="Évolution des publications"></canvas></div>
+      <details><summary>Afficher les valeurs</summary>{% for y,n in series %}<p>{{ y }} · {{ n }}</p>{% endfor %}</details>
+    {% else %}
+      <p class="empty-state">Aucune activité annuelle disponible dans le corpus.</p>
+    {% endif %}
+  </article>
+  <article class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">Structure</p><h2>Collaboration</h2></div></div>
+    <dl class="stat-list">
+      <div><dt>Communautés détectées</dt><dd>{{ community_count|floatformat:"g" }}</dd></div>
+      <div><dt>Publications coécrites</dt><dd>{{ shared_publications|floatformat:"g" }}</dd></div>
+      <div><dt>Lieux de publication</dt><dd>{{ venues|floatformat:"g" }}</dd></div>
+    </dl>
+    <a class="text-link" href="{% url 'communities' %}">Explorer les communautés →</a>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">Influence</p><h2>Publications influentes</h2></div></div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Publication</th><th>PageRank</th><th>Citations internes</th><th>OpenAlex</th></tr></thead>
+        <tbody>
+        {% for p in top %}
+          <tr><td><a href="{% url 'paper' p.id %}">{{ p.title }}</a></td><td>{{ p.score|floatformat:4 }}</td><td>{{ p.internal }}</td><td>{{ p.global_count|default_if_none:"—" }}</td></tr>
+        {% empty %}<tr><td colspan="4" class="empty-state">Aucun classement calculé.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+  <article class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">Activité</p><h2>Chercheurs productifs</h2></div></div>
+    <ol class="ranked-list">
+      {% for r in productive %}
+      <li><a href="{% url 'profile' r.id %}">{{ r.name }}</a><strong>{{ r.publications }}</strong></li>
+      {% empty %}<li class="empty-state">Aucun chercheur disponible.</li>{% endfor %}
+    </ol>
+  </article>
+</section>
+
+<section class="recommendation-callout">
+  <div><p class="eyebrow">Recommandation scientifique</p><h2>Trouvez un partenaire à partir du graphe.</h2><p>Les suggestions ne dépendent pas du nombre d’utilisateurs inscrits: elles utilisent les thèmes, mots-clés, coauteurs communs et relations de coécriture du corpus.</p></div>
+  <a class="button" href="{% url 'directory' %}">Choisir un chercheur</a>
+</section>
+
+{{ years|json_script:"years" }}
+{{ counts|json_script:"counts" }}
+<script defer src="{% static 'vendor/chart.umd.js' %}"></script>
+<script defer src="{% static 'charts.js' %}"></script>
+{% endblock %}

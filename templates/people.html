@@ -1,1 +1,24 @@
-{% extends 'base.html' %}{% block content %}<h1>Annuaire des chercheurs</h1><form class="filters"><label>Nom<input name="q" value="{{ request.GET.q }}"></label><label>Institution<input name="institution" value="{{ request.GET.institution }}"></label><label>Domaine<select name="field"><option value="">Tous</option>{% for f in fields %}<option value="{{ f.field_id }}" {% if f.field_id == request.GET.field %}selected{% endif %}>{{ f.name }}</option>{% endfor %}</select></label><button>Rechercher</button></form><ul>{% for r in people %}<li><a href="{% url 'profile' r.researcher_id %}">{{ r.name }}</a></li>{% empty %}<li>Aucun chercheur.</li>{% endfor %}</ul>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Chercheurs — Observatoire scientifique{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">Réseau de chercheurs</p><h1>Explorer les chercheurs</h1><p>Ouvrez un profil pour consulter les publications, thèmes et collaborations suggérées.</p></div>
+</section>
+<form class="filters panel">
+  <label>Nom<input name="q" value="{{ request.GET.q }}" placeholder="Rechercher un chercheur"></label>
+  <label>Institution<input name="institution" value="{{ request.GET.institution }}" placeholder="Nom d’institution"></label>
+  <label>Domaine<select name="field"><option value="">Tous les domaines</option>{% for f in fields %}<option value="{{ f.field_id }}" {% if f.field_id == request.GET.field %}selected{% endif %}>{{ f.name }}</option>{% endfor %}</select></label>
+  <button class="button">Rechercher</button>
+</form>
+<section class="directory-grid">
+{% for r in people %}
+  <article class="directory-card">
+    <div class="avatar">{{ r.name|slice:":1" }}</div>
+    <div><h2><a href="{% url 'profile' r.researcher_id %}">{{ r.name }}</a></h2><p>{% for i in r.affiliations|slice:":2" %}{{ i.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p></div>
+    <a class="text-link" href="{% url 'profile' r.researcher_id %}">Voir le profil →</a>
+  </article>
+{% empty %}
+  <p class="empty-state">Aucun chercheur ne correspond à ces critères.</p>
+{% endfor %}
+</section>
+{% endblock %}
